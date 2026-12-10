@@ -1,0 +1,12 @@
+-- Placeholder so the local migration history matches the remote project.
+--
+-- On 2026-11-07 this version was applied directly to production (not from the
+-- repo). It created the `adhan_maintenance` schema and a self-pausing
+-- `prune-cron-run-history` pg_cron job that batch-deleted old
+-- cron.job_run_details rows. That job paused itself on 2026-11-09 and was never
+-- resumed; its objects were removed by hand on 2026-12-10 and are replaced by
+-- 20261210120000_log_table_maintenance.sql.
+--
+-- Intentionally a no-op: re-creating the paused job here would only be undone
+-- by the next migration.
+select 1;
