@@ -76,6 +76,27 @@ from cron.job
 where jobname in ('push-prayer-every-minute', 'push-receipts-every-five-minutes');
 ```
 
+### 5b. Database maintenance and monitoring
+
+pg_cron writes a row to `cron.job_run_details` for every run and pg_net keeps
+each response in `net._http_response`. Both tables are written by background
+workers whose writes autovacuum does not see, so they are pruned and vacuumed
+explicitly by `supabase/migrations/20261210120000_log_table_maintenance.sql`
+(jobs `prune-log-tables` and `vacuum-log-tables`, hourly). The push cron jobs
+also skip the HTTP call when there is nothing to send.
+
+Check health at any time:
+
+```sql
+select public.db_health();
+```
+
+To be alerted when something stops, create a check on an external heartbeat
+monitor such as healthchecks.io (period 1 hour, grace 1 hour) and store its ping
+URL in Vault as `healthcheck_ping_url`. The `health-heartbeat` job then posts the
+report every hour, to `<url>/fail` when it is not ok. If pings stop, the monitor
+alerts you; until the secret exists the job does nothing.
+
 ### 6. (Optional) Expo push token security
 
 ```bash
